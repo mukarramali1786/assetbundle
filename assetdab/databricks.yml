@@ -1,0 +1,45 @@
+# This is a Databricks asset bundle definition for assetdab.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: assetdab
+  uuid: 81aeb884-40bf-4df5-83c8-821b2a8a9111
+
+include:
+  - resources/*.yml
+
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: The catalog to use
+  schema:
+    description: The schema to use
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    presets:
+      name_prefix: dev_${workspace.current_user.short_name}
+      source_linked_deployment: false
+    workspace:
+      host: https://dbc-edd955dc-e21f.cloud.databricks.com/
+    variables:
+      catalog: assetbund
+      schema: ${workspace.current_user.short_name}
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-edd955dc-e21f.cloud.databricks.com/
+      # We explicitly deploy to /Workspace/Users/alimukarram12217@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/alimukarram12217@gmail.com/PROD/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: assetbund
+      schema: prod
+    permissions:
+      - user_name: alimukarram12217@gmail.com
+        level: CAN_MANAGE
